@@ -6,15 +6,30 @@ namespace Library_Management_System.Controllers
 {
     public class HomeController : Controller
     {
+        private readonly LibraryDbContext _context;
         private readonly ILogger<HomeController> _logger;
 
-        public HomeController(ILogger<HomeController> logger)
+        public HomeController(LibraryDbContext context, ILogger<HomeController> logger)
         {
+            _context = context;
             _logger = logger;
         }
 
         public IActionResult Index()
         {
+            ViewBag.TotalBooks = _context.Books.Count(b => b.IsActive);
+            ViewBag.AvailableBooks = _context.Books
+                                        .Where(b => b.IsActive)
+                                        .Sum(b => (int?)b.AvailableQuantity) ?? 0;
+
+            ViewBag.TotalMembers = _context.Members.Count();
+
+            ViewBag.CurrentlyBorrowed = _context.Borrowings
+                                        .Count(b => b.Status == "Borrowed" || b.Status == "Overdue");
+
+            ViewBag.Overdue = _context.Borrowings
+                                .Count(b => b.Status == "Overdue");
+
             return View();
         }
 
